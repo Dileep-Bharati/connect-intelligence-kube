@@ -1,0 +1,52 @@
+cat << 'EOF' > connect-app.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: connect-intelligence
+  labels:
+    app: connect-intelligence
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: connect-intelligence
+  template:
+    metadata:
+      labels:
+        app: connect-intelligence
+    spec:
+      containers:
+      - name: app
+        image: dileepbharati/connect-intelligence:v1
+        ports:
+        - containerPort: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: connect-intelligence-service
+  labels:
+    app: connect-intelligence
+spec:
+  selector:
+    app: connect-intelligence
+  ports:
+  - name: http-metrics
+    port: 80
+    targetPort: 5000
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: connect-intelligence-monitor
+  labels:
+    release: my-monitoring
+spec:
+  selector:
+    matchLabels:
+      app: connect-intelligence
+  endpoints:
+  - port: http-metrics
+    path: /metrics
+    interval: 10s
+EOF
